@@ -7,6 +7,7 @@ import {
   dialog,
   Notification,
   shell,
+  autoUpdater,
 } from "electron";
 import path from "node:path";
 import type { ChildProcess } from "node:child_process";
@@ -352,16 +353,24 @@ async function setSavedTorrents() {
 }
 
 async function loadModules() {
-  const AppUpdater = (await import("./lib/autoUpdater.js")).default;
-  appUpdater = new AppUpdater();
-  const { AppStore } = await import("./lib/store.js");
-  store = new AppStore();
-  const { initIpcHandlers } = await import("./lib/ipc.js");
-  initIpcHandlers(store);
   const env = (await import("dotenv")).default;
   env.config({
     path: path.join(app.getAppPath(), ".env"),
   });
+  const { AppStore } = await import("./lib/store.js");
+  store = new AppStore();
+  const AppUpdater = (await import("./lib/autoUpdater.js")).default;
+  const updaterSettings = store.getUpdaterSettings();
+  appUpdater = new AppUpdater({
+    enabled: true,
+    devMode: !app.isPackaged,
+    autoDownload: updaterSettings?.autoDownload,
+    autoInstall: updaterSettings?.autoInstall,
+  });
+
+  const { initIpcHandlers } = await import("./lib/ipc.js");
+  initIpcHandlers(store);
+
   let getPort = (await import("get-port")).default;
   port = await getPort();
   axios = (await import("axios")).default;

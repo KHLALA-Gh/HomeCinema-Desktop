@@ -45,6 +45,13 @@ export interface TVShow {
 export interface Torrent {
   infoHash: string;
 }
+export interface Updater {
+  autoDownload: boolean;
+  autoInstall: boolean;
+}
+export interface Settings {
+  updater: Partial<Updater>;
+}
 
 type MovieEntries = [string, Movie][];
 type TVShowEntries = [string, TVShow][];
@@ -56,6 +63,7 @@ export class AppStore extends Store {
   private tvShows: Map<string, TVShow> = new Map();
   private torrents: Map<string, Torrent> = new Map();
   private downloadHistory: Map<string, DownloadHistory> = new Map();
+  private settings: Partial<Settings> = {};
   private readonly moviesKey = "movies";
   private readonly tvShowKey = "tv-shows";
   private readonly torrentKey = "torrents";
@@ -66,6 +74,8 @@ export class AppStore extends Store {
   private librarySetKey = "lib-set";
   private searchOp: "torrentio" | "torrent-agent" = "torrentio";
   private searchOpKey = "search-op";
+  private settingsKey = "settings";
+  private updater = "settings.updater";
   constructor() {
     super();
     this.reloadCache();
@@ -83,6 +93,20 @@ export class AppStore extends Store {
     this.torrents.set(torrent.infoHash, torrent);
     this.set(this.torrentKey, Array.from(this.torrents) as TorrentsEntries);
   }
+  setAutoDownloadUpdate(autoDownload: boolean) {
+    if (!this.settings.updater) {
+      this.settings.updater = {};
+    }
+    this.settings.updater.autoDownload = autoDownload;
+    this.set(`${this.updater}.autoDownload`, autoDownload);
+  }
+  setAutoInstallUpdate(autoInstall: boolean) {
+    if (!this.settings.updater) {
+      this.settings.updater = {};
+    }
+    this.settings.updater.autoInstall = autoInstall;
+    this.set(`${this.updater}.autoInstall`, autoInstall);
+  }
   /**
    * Reload the cache from disk.
    */
@@ -91,6 +115,7 @@ export class AppStore extends Store {
     const tvShows = this.get<string>(this.tvShowKey, []) as TVShowEntries;
     const torrents = this.get<string>(this.torrentKey, []) as TorrentsEntries;
     this.librarySet = this.get<string>(this.librarySetKey, false) as boolean;
+    this.settings = this.get<string>(this.settingsKey, {}) as Partial<Settings>;
     this.searchOp = this.get<string>(
       this.searchOpKey,
       "torrentio",
@@ -159,6 +184,9 @@ export class AppStore extends Store {
   }
   getDownloadHistoryByHash(hash: string) {
     return this.downloadHistory.get(hash.toLowerCase());
+  }
+  getUpdaterSettings(): Partial<Updater> | undefined {
+    return this.settings.updater;
   }
   deleteDownloadHistoryByHash(hash: string) {
     if (

@@ -1,0 +1,4 @@
+provider: github
+owner: KHLALA-Gh
+repo: HomeCinema-Desktop
+updaterCacheDirName: AppUpdater
