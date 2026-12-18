@@ -369,7 +369,7 @@ async function loadModules() {
   });
 
   const { initIpcHandlers } = await import("./lib/ipc.js");
-  initIpcHandlers(store);
+  initIpcHandlers(store,appUpdater);
 
   let getPort = (await import("get-port")).default;
   port = await getPort();

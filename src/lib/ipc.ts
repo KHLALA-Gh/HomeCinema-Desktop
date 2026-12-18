@@ -6,7 +6,9 @@ import path from "path";
 import axios, { AxiosError } from "axios";
 import getFolderSize from "get-folder-size";
 import { internalIpV4} from 'internal-ip';
-export function initIpcHandlers(store: AppStore) {
+import AppUpdater from "./autoUpdater.js";
+import { UpdateCheckResult } from "electron-updater";
+export function initIpcHandlers(store: AppStore,updater : AppUpdater) {
   ipcMain.handle("select-folder", async () => {
     const result = await dialog.showOpenDialog({
       properties: ["openDirectory"],
@@ -167,6 +169,30 @@ export function initIpcHandlers(store: AppStore) {
     if(ip)return ip
     throw Error("cannot get private ip address");
   });
+  ipcMain.handle("check-updates",async() : Promise<UpdateCheckResult | null>=>{
+    return await updater.check()
+  })
+  ipcMain.handle("download-update",async() =>{
+    if(updater.isUpdateAvailable()) {
+      return updater.download();
+    }
+    throw new Error("There is no update available.")
+  })
+  ipcMain.handle("install-update",async()=>{
+    if(updater.isUpdateReady()) {
+      return updater.install()
+    }
+    throw new Error("Update is not ready to install")
+  })
+  ipcMain.handle("cancel-update",async()=>{
+    return updater.cancelDownload()
+  })
+  ipcMain.handle("update-download-progress",async()=>{
+    return updater.getDownloadProgress()
+  })
+  ipcMain.handle("updater-settings",async()=>{
+    return updater.getUpdaterSettings()
+  })
 }
 
 interface TorrentProps {

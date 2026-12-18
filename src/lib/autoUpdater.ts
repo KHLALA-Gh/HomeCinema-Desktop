@@ -18,6 +18,8 @@ interface AutoUpdaterProps {
   autoInstall: boolean;
 }
 
+
+
 export default class AppUpdater {
   private enabled = true;
   private configured = false;
@@ -26,6 +28,7 @@ export default class AppUpdater {
   private downloading = false;
   private autoDownload = false;
   private autoInstall = false;
+  private updateAvailable = false;
   private cancellationToken: CancellationToken | null = null;
   private progress: DownloadProgress = {
     transferred: 0,
@@ -76,10 +79,13 @@ export default class AppUpdater {
 
     autoUpdater.on("update-available", (info) => {
       log.info("Update available:", info.version);
+      this.updateAvailable = true;
     });
 
     autoUpdater.on("update-not-available", () => {
       log.info("No updates available");
+      this.updateAvailable = false;
+
     });
 
     autoUpdater.on("download-progress", (progress) => {
@@ -154,11 +160,21 @@ export default class AppUpdater {
   isUpdateReady() {
     return this.updateReady;
   }
-
+  isUpdateAvailable() {
+    return this.updateAvailable;
+  }
   getDownloadProgress(): DownloadProgress {
     return { ...this.progress };
   }
-
+  getUpdaterSettings() : AutoUpdaterProps {
+    return {
+      enabled : this.enabled,
+      autoCheck : true,
+      autoDownload : this.autoDownload,
+      autoInstall : this.autoInstall,
+      devMode : false
+    }
+  }
   install() {
     if (!this.isPackaged || !this.updateReady) return;
 

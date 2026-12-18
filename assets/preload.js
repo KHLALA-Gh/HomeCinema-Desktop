@@ -44,4 +44,11 @@ contextBridge.exposeInMainWorld("electron", {
   move: async (src, dest) =>
     await ipcRenderer.invoke("filesystem:move", src, dest),
   fetchPrivateIp: async () => await ipcRenderer.invoke("get-private-ip"),
+  checkUpdate: async () => await ipcRenderer.invoke("check-updates"),
+  installUpdate: async () => await ipcRenderer.invoke("install-update"),
+  cancelUpdate: async () => await ipcRenderer.invoke("cancel-update"),
+  downloadUpdate: async () => await ipcRenderer.invoke("download-update"),
+  downloadUpdateProgress: async () => await ipcRenderer.invoke("update-download-progress"),
+  updaterSettings: async () => await ipcRenderer.invoke("updater-settings"),
+
 });
